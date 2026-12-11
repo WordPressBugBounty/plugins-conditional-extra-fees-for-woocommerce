@@ -3,8 +3,8 @@ Contributors: jyotsnasingh520, rajeshsingh520
 Donate link: https://piwebsolution.com
 Tags: Extra Charge, additional fee, service charge, woocommerce extra fee, woocommerce additional fees
 Requires at least: 5.3
-Tested up to: 7.1
-Stable tag: 1.1.76
+Tested up to: 7.2
+Stable tag: 1.1.79
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,8 @@ WooCommerce extra fees plugin helps you to create dynamic fees for your store ba
 WooCommerce extra fees plugin is very simple to use, and you can create complex fees very quickly.
 
 [Try Pro on demo website](https://websitemaintenanceservice.in/con_fees_demo/) | [Documentation](https://www.piwebsolution.com/user-documentation-conditional-fee-plugin/)
+
+https://www.youtube.com/watch?v=RBBnT_lO0ws&rel=0 
 
 == Key features for WooCommerce Extra fees Plugin ==
 
@@ -342,6 +344,12 @@ You can set WooCommerce conditional product fees for checkout based on 20+ condi
 The Pro version includes time-based rules, so you can apply WooCommerce conditional product fees for checkout based on day or time range.
 
 == Changelog ==
+
+= 1.1.79 =
+* Intro video 
+
+= 1.1.77 =
+* Tested for WC 11.3 and WP 7.2
 
 = 1.1.76 =
 * code improvement
