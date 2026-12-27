@@ -4,7 +4,7 @@ Donate link: https://piwebsolution.com
 Tags: Extra Charge, additional fee, service charge, woocommerce extra fee, woocommerce additional fees
 Requires at least: 5.3
 Tested up to: 7.2
-Stable tag: 1.1.79
+Stable tag: 1.1.90
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -344,6 +344,11 @@ You can set WooCommerce conditional product fees for checkout based on 20+ condi
 The Pro version includes time-based rules, so you can apply WooCommerce conditional product fees for checkout based on day or time range.
 
 == Changelog ==
+
+= 1.1.90 =
+* [compatibility] Compatible with WooCommerce 11.4
+* [fix] payment gateway intentional modification on block checkout page (reported by Thalhat Shuaib)
+* [fix] order pay page now preselect the payment method as selected in the order, rather then the first available payment method
 
 = 1.1.79 =
 * Intro video 

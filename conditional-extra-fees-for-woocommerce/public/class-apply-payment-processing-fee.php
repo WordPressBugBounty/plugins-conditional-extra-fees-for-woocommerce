@@ -15,11 +15,50 @@ class Apply_Payment_Processing_Fee{
 
     function __construct() {
         add_action('woocommerce_cart_calculate_fees', array($this, 'apply_gateway_fee'), PHP_INT_MAX);
+
+        // In __construct()
+        add_action('woocommerce_store_api_checkout_update_customer_from_request', array($this, 'compare_checkout_gateway'), 10, 2);
+
+    }
+
+    // New method
+    public function compare_checkout_gateway($customer, $request) {
+        $submitted = wc_clean(wp_unslash($request->get_param('payment_method') ?? ''));
+
+        if ($submitted === '' || !WC()->session) {
+            return;
+        }
+
+        $saved = WC()->session->get('chosen_payment_method');
+
+        if ($submitted === $saved) {
+            return;
+        }
+
+        // Save the submitted gateway so the next attempt gets the right fee
+        WC()->session->set('chosen_payment_method', $submitted);
+
+        throw new \Automattic\WooCommerce\StoreApi\Exceptions\RouteException(
+            'pisol_cefw_gateway_mismatch',
+            __('Payment method changed. Please review the total and place your order again.', 'conditional-extra-fees-woocommerce'),
+            409
+        );
     }
 
 
     public function apply_gateway_fee($cart) {
         if (is_admin() && !defined('DOING_AJAX')) {
+            return;
+        }
+
+        /**
+         * This cart level fee is meant for the cart / checkout flow only.
+         * On the "Pay for order" page the order already holds the gateway fee that
+         * was added during the original checkout, and Pi_cefw_Apply_order_fees
+         * re-applies it on the order object. Running this hook there adds the same
+         * fee to the cart again, so the customer sees the gateway fee twice.
+         */
+        if ( function_exists('is_wc_endpoint_url') && ( is_wc_endpoint_url( 'order-pay' ) || isset( $_GET['pay_for_order'] ) ) ) {
             return;
         }
 
@@ -59,6 +98,17 @@ class Apply_Payment_Processing_Fee{
             return;
         }
 
+        /** This make sure if order is 100% free we dont end up applying the fee based on previously selected payent gateway */
+        $payable = $cart->get_cart_contents_total() + $cart->get_shipping_total() + $cart->get_taxes_total();
+        foreach ($cart->get_fees() as $cart_fee) {
+            $payable += $cart_fee->amount;
+        }
+
+        if (round($payable, wc_get_price_decimals()) <= 0) {
+            return;
+        }
+        /* End */
+
         // Calculate fee
         $fee = 0;
         if ($fee_type === 'percentage') {
@@ -82,11 +132,23 @@ class Apply_Payment_Processing_Fee{
         $label = isset($fee_data['name']) ? $fee_data['name'] : __('Payment processing fee', 'conditional-extra-fees-woocommerce');
 
         if ($fee > 0) {
+            $fee_arg = array(
+                'id' => 'pisol-cefw-gateway-fees-' . $chosen_gateway,
+                'name' => $label,
+                'amount' => $fee,
+                'pi_fees_payment_id' => 'pisol-cefw-gateway-fees-' . $chosen_gateway,
+            );
             if(!empty($tax_class)){
-                $cart->add_fee($label, $fee, true, $tax_class);
+                /**
+                 * WooCommerce uses '' for standard tax class in fees, while in settings we use 'standard' for better readability, so we need to convert it before applying fee
+                 */
+                $fee_arg['tax_class'] = $tax_class === 'standard' ? '' : $tax_class;
+                $fee_arg['taxable'] = true;
             }else{
-                $cart->add_fee($label, $fee, false, '');
+                $fee_arg['tax_class'] = '';
+                $fee_arg['taxable'] = false;
             }
+            $cart->fees_api()->add_fee( $fee_arg );
         }
     }
 }

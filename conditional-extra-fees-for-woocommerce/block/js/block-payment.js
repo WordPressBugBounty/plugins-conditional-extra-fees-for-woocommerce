@@ -18,26 +18,23 @@ wp.hooks.addAction('experimental__woocommerce_blocks-checkout-render-checkout-fo
     wp.hooks.doAction('pisol_initial_checkout_load', data);
 });
 */
-wp.hooks.addAction('experimental__woocommerce_blocks-checkout-render-checkout-form', 'woocommerce-block-checkout', () => {
-    // Subscribe to changes in the PAYMENT_STORE_KEY
-    const unsubscribe = wp.data.subscribe(() => {
-        const paymentStore = wp.data.select(wc.wcBlocksData.PAYMENT_STORE_KEY);
-        
-        if (paymentStore) {
-            const payment_method = paymentStore.getActivePaymentMethod();
-            if (payment_method) {
-                //console.log('payment_method', payment_method);
+(function () {
+    let sent = false;
 
-                // Trigger your custom action with the payment method data
-                var data = { 'value': payment_method };
-                wp.hooks.doAction('pisol_initial_checkout_load', data);
+    function sendInitial() {
+        if (sent) return;
 
-                // Unsubscribe after getting the payment method to prevent multiple calls
-                unsubscribe();
-            }
-        }
-    });
-});
+        const store = wp.data.select(wc.wcBlocksData.PAYMENT_STORE_KEY);
+        const method = store && store.getActivePaymentMethod();
+        if (!method) return;
+
+        sent = true;
+        pisol_set_payment_method(method);
+    }
+
+    wp.data.subscribe(sendInitial);
+    sendInitial(); // handles an already selected gateway
+})();
 
 
 

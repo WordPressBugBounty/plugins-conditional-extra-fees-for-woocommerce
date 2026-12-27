@@ -4,6 +4,7 @@ require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-apply-fees.p
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-products-matching-rule.php';
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-fees.php';
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-apply-payment-processing-fee.php';
+require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-apply-order-fees.php';
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/pisol.class.form.php';
 
 require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/review.php';
