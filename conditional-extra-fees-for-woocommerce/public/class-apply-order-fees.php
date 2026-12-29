@@ -31,6 +31,8 @@ class Pi_cefw_Apply_order_fees {
         add_action( 'wc_ajax_update_fees', array( $this, 'update_order_fees_ajax' ) );
 
         add_action( 'woocommerce_before_pay_action', array( $this, 'validate_pay_gateway' ) );
+
+        add_action( 'woocommerce_store_api_checkout_update_order_from_request', array( $this, 'sync_gateway_fee_on_store_api_order_pay' ), 10, 2 );
     }
 
     static function disableOrderPay() {
@@ -314,6 +316,47 @@ class Pi_cefw_Apply_order_fees {
                 )
             );
         }
+    }
+
+    /**
+     * Re-derive the gateway fee on the Store API order-pay route
+     * (POST /wc/store/v1/checkout/{id}).
+     *
+     * That route never triggers the classic order-pay AJAX handler or
+     * woocommerce_before_pay_action, so without this a shopper could pay an
+     * existing order with a fee-bearing gateway while the order still carries
+     * no (or the previous gateway's) fee line. This action fires after
+     * WooCommerce has set the submitted payment method on the order and
+     * before payment is processed, so removing the old gateway fee and
+     * adding the fee for the order's current gateway keeps the total correct.
+     *
+     * Scoped to the order-pay route only: the main checkout route has no
+     * {id} route param, and its gateway fee is already handled by the cart.
+     */
+    public function sync_gateway_fee_on_store_api_order_pay( $order, $request ) {
+        if ( ! $order instanceof WC_Order ) {
+            return;
+        }
+
+        // Only the order-pay route (…/checkout/{id}) may trigger this. Checking
+        // the matched route — not just the id param — keeps the main checkout,
+        // cart and checkout-PATCH endpoints completely untouched, and cannot
+        // be spoofed by adding an "id" field to a main-checkout request.
+        $route = ( $request && method_exists( $request, 'get_route' ) ) ? (string) $request->get_route() : '';
+        // get_route() may return the regex pattern (…/checkout/(?P<id>…)) or the concrete path (…/checkout/904).
+        if (!preg_match('#/checkout/\d+/?$#i', $route)) {
+            return;
+        }
+
+        $route_id = ( $request && method_exists( $request, 'get_param' ) ) ? absint( $request->get_param( 'id' ) ) : 0;
+
+        if ( ! $route_id || $route_id !== $order->get_id() ) {
+            return;
+        }
+
+        $this->remove_gateway_fees( $order );
+        $order->calculate_totals();
+        $this->add_gateways_fees( $order );
     }
 
     public function validate_pay_gateway( $order ) {

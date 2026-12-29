@@ -4,7 +4,7 @@ Donate link: https://piwebsolution.com
 Tags: Extra Charge, additional fee, service charge, woocommerce extra fee, woocommerce additional fees
 Requires at least: 5.3
 Tested up to: 7.2
-Stable tag: 1.1.90
+Stable tag: 1.1.91
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -345,9 +345,12 @@ The Pro version includes time-based rules, so you can apply WooCommerce conditio
 
 == Changelog ==
 
+= 1.1.91 =
+* [fix] gateway fee not applying
+
 = 1.1.90 =
 * [compatibility] Compatible with WooCommerce 11.4
-* [fix] payment gateway intentional modification on block checkout page (reported by Thalhat Shuaib)
+* [fix] payment gateway intentional modification on block checkout page (reported by Thalhat Shuaib (PhantomTee))
 * [fix] order pay page now preselect the payment method as selected in the order, rather then the first available payment method
 
 = 1.1.79 =

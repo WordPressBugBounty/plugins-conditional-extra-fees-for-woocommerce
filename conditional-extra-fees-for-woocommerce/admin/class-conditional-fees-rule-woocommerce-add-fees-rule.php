@@ -156,7 +156,7 @@ class Class_Pi_cefw_Add_Edit{
     function validate(){
         $error = new WP_Error();
 
-        if ( !current_user_can('editor') && !current_user_can('administrator') 
+        if (! current_user_can( 'manage_options' ) 
         ) {
             $error->add( 'access', 'You are not authorized to make this changes ' );
         } 
@@ -340,10 +340,14 @@ class Class_Pi_cefw_Add_Edit{
     static function enableDisable(){
         check_ajax_referer( 'cefw-actions' );
         
-        $post_id = filter_input(INPUT_POST,'id');
+        $post_id = absint(filter_input(INPUT_POST,'id'));
         $status = filter_input(INPUT_POST,'status');
 
         if(!current_user_can('manage_options') || empty($post_id)) return;
+
+        if ( get_post_type( $post_id ) !== 'pi_fees_rule' || ! current_user_can( 'edit_post', $post_id ) ) {
+            return;
+        }
         
         if ( !empty($status) ) {
             update_post_meta( $post_id, 'pi_status', "on" );

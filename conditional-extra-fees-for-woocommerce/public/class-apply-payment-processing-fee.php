@@ -51,17 +51,6 @@ class Apply_Payment_Processing_Fee{
             return;
         }
 
-        /**
-         * This cart level fee is meant for the cart / checkout flow only.
-         * On the "Pay for order" page the order already holds the gateway fee that
-         * was added during the original checkout, and Pi_cefw_Apply_order_fees
-         * re-applies it on the order object. Running this hook there adds the same
-         * fee to the cart again, so the customer sees the gateway fee twice.
-         */
-        if ( function_exists('is_wc_endpoint_url') && ( is_wc_endpoint_url( 'order-pay' ) || isset( $_GET['pay_for_order'] ) ) ) {
-            return;
-        }
-
         // Get selected payment method from session
         $chosen_gateway = null;
         if (isset(WC()->session) && method_exists( WC()->session, 'has_session' ) && WC()->session->has_session()) {

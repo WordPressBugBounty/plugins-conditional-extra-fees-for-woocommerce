@@ -70,7 +70,16 @@ class Class_Pi_cefw_List{
             wp_die( 'Your page has expired, refresh and try again' );
         }
 
-        wp_delete_post($this->post_id);
+        $post_id = absint($this->post_id);
+        if (
+            ! $post_id ||
+            get_post_type($post_id) !== 'pi_fees_rule' ||
+            ! current_user_can('delete_post', $post_id)
+        ) {
+            wp_die( esc_html__('You are not allowed to delete this fee rule.', 'conditional-extra-fees-woocommerce'), '', array('response' => 403) );
+        }
+
+        wp_delete_post($post_id);
         wp_safe_redirect( esc_url( admin_url( '/admin.php?page=pisol-cefw' ) ) );
         exit();
     }
